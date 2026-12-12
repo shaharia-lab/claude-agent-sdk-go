@@ -51,6 +51,19 @@ The SDK does not call the Claude API directly — it spawns the `claude` CLI as 
 3. Compare their public API surface (options, message/event types, stream/session/control methods, hooks, MCP/tool helpers, permission handling) against the `claude/` package, in both directions.
 4. Rewrite `GAP_ANALYSIS.md` keeping its existing structure: `> Generated:` date line, legend (✅ / 🚧 / ❌), and priority-grouped feature tables (missing here but present in both official SDKs = high priority, in one = medium) with TypeScript / Python / Go columns per feature. Record the SDK versions/tags compared.
 
+## Git hooks
+
+Install the local pre-commit and pre-push hooks once per clone:
+
+```bash
+pre-commit install --install-hooks
+```
+
+- **Commit stage (`pre-commit`)**: hygiene checks (`check-merge-conflict`, `check-case-conflict`, `check-added-large-files`, `detect-private-key`, `check-yaml`, `check-json`, `no-commit-to-branch`), `.env` file guard, `actionlint`, and `gofmt` check.
+- **Push stage (`pre-push`)**: mirrors CI (`go vet ./...`, `go test -race -count=1 ./...`, `go build ./...`).
+
+Keep `.pre-commit-config.yaml` in sync with `.github/workflows/ci.yml` whenever CI checks change.
+
 ## Conventions
 
 - Every PR must be linked to a GitHub issue (see CONTRIBUTING.md); reference it with `Fixes #N`.

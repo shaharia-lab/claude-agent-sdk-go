@@ -1,0 +1,56 @@
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+minimum_pre_commit_version: "3.2.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-yaml
+      - id: check-json
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: Forbid committing .env files
+        entry: "Do not commit .env files (use .env.example for templates)"
+        language: fail
+        files: (^|/)\.env(\.(?!example$)[^/]+)?$
+
+      - id: gofmt-check
+        name: Check gofmt
+        entry: bash -c 'out=$(gofmt -l "$@"); if [ -n "$out" ]; then echo "Unformatted files:"; echo "$out"; exit 1; fi' --
+        language: system
+        types: [go]
+
+      - id: go-vet
+        name: Run go vet
+        entry: go vet ./...
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: go-test
+        name: Run go test (-race)
+        entry: go test -race -count=1 ./...
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: go-build
+        name: Run go build
+        entry: go build ./...
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
